@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #0a0a0f;
+  --color-bg-secondary: #12121a;
+  --color-bg-card: #16161f;
+  --color-bg-hover: #1c1c28;
+  --color-border: #2a2a3a;
+  --color-text-primary: #e4e4e7;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
+  --color-green: #22c55e;
+  --color-red: #ef4444;
+  --color-orange: #f97316;
+  --color-purple: #a855f7;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Table styles */
+.token-table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg-secondary);
+  z-index: 10;
+}
+
+/* Pulse animation for live prices */
+@keyframes pulse-green {
+  0%, 100% { color: var(--color-green); }
+  50% { color: var(--color-text-primary); }
+}
+
+@keyframes pulse-red {
+  0%, 100% { color: var(--color-red); }
+  50% { color: var(--color-text-primary); }
+}
+
+.price-up {
+  animation: pulse-green 0.6s ease-in-out;
+}
+
+.price-down {
+  animation: pulse-red 0.6s ease-in-out;
+}

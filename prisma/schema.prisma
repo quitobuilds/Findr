@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  twitterHandle String?   @unique
+  twitterId     String?   @unique
+  verified      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  tokens   Token[]
+  votes    Vote[]
+  comments Comment[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Chain {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  chainId   Int?     @unique
+  icon      String?
+  rpcUrl    String?
+  explorerUrl String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  tokens Token[]
+}
+
+model Token {
+  id              String   @id @default(cuid())
+  address         String
+  name            String
+  symbol          String
+  decimals        Int      @default(18)
+  description     String?  @db.Text
+  website         String?
+  twitter         String?
+  telegram        String?
+  discord         String?
+  logoUrl         String?
+  chainId         String
+  listedById      String
+  pairAddress     String?
+  dexName         String?
+  priceUsd        Float?
+  priceChange24h  Float?
+  volume24h       Float?
+  liquidity       Float?
+  marketCap       Float?
+  fdv             Float?
+  totalSupply     String?
+  circulatingSupply String?
+  ath             Float?
+  athDate         DateTime?
+  featured        Boolean  @default(false)
+  verified        Boolean  @default(false)
+  status          TokenStatus @default(ACTIVE)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  chain    Chain    @relation(fields: [chainId], references: [id])
+  listedBy User    @relation(fields: [listedById], references: [id])
+  votes    Vote[]
+  comments Comment[]
+
+  @@unique([address, chainId])
+  @@index([chainId])
+  @@index([symbol])
+  @@index([createdAt])
+  @@index([volume24h])
+  @@index([marketCap])
+}
+
+enum TokenStatus {
+  ACTIVE
+  INACTIVE
+  RUGGED
+  MIGRATED
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  type      VoteType
+  userId    String
+  tokenId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tokenId])
+}
+
+enum VoteType {
+  ROCKET
+  SKULL
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  userId    String
+  tokenId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId])
+  @@index([createdAt])
+}
